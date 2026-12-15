@@ -1,100 +1,100 @@
-# 昼夜壁纸 · AuraWall
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-跟随 Windows 亮/暗模式自动切换并轮换桌面壁纸的一个小工具 —— 纯 PowerShell + WinForms，**零依赖**，不需要安装任何运行时、不需要管理员权限。
+# AuraWall
 
-A tiny zero-dependency Windows tool that switches and rotates your desktop wallpaper based on the system light/dark theme. Built with the built-in Windows PowerShell 5.1 + WinForms.
+A tiny zero-dependency Windows tool that switches and rotates your desktop wallpaper based on the system light/dark theme. Built with the built-in Windows PowerShell 5.1 + WinForms — no runtime to install, no admin rights required.
 
 ![screenshot](docs/screenshot.png)
 
-## 功能
+## Features
 
-- **跟随系统主题**：读取 `HKCU\...\Themes\Personalize`，亮色模式用亮色壁纸，暗色模式用暗色壁纸
-- **自动轮换**：暗色模式下按设定间隔在暗色壁纸里轮换（默认 30 分钟）；亮色模式可选是否也轮换
-- **托盘常驻**：左键单击 = 换下一张；右键菜单 = 换下一张 / 打开壁纸控制台 / 暂停自动轮换 / 打开壁纸文件夹 / 退出托盘
-- **壁纸控制台**：当前壁纸预览、亮暗源目录选择、轮换间隔、暂停/立即应用/重启后台、实时运行日志；支持深/浅色主题与中/英双语
-- **桌面右键菜单**：桌面空白处右键 →「换下一张壁纸」
-- **命令行**：`wallpaper-mode-sync.ps1 -Next`（换下一张）、`-Once`（立即同步一次）、`-ApplyNow`（按当前模式重贴并重置计时）
+- **Follows the system theme**: reads `HKCU\...\Themes\Personalize` — light wallpapers in light mode, dark wallpapers in dark mode
+- **Automatic rotation**: rotates through dark wallpapers at a set interval in dark mode (default 30 minutes); optional rotation in light mode too
+- **Tray icon**: left-click = next wallpaper; right-click menu = next wallpaper / open wallpaper console / pause auto-rotation / open wallpaper folder / exit
+- **Wallpaper console**: current wallpaper preview, light/dark source folders, rotation interval, pause / apply now / restart background, live log; supports dark/light UI and English/Chinese
+- **Desktop context menu**: right-click on the desktop → "Next wallpaper"
+- **Command line**: `wallpaper-mode-sync.ps1 -Next` (next wallpaper), `-Once` (sync once), `-ApplyNow` (re-apply for the current mode and reset the timer)
 
-## 运行要求
+## Requirements
 
 - Windows 10 / 11
-- Windows PowerShell 5.1（系统自带，无需额外安装）
-- 无需管理员权限（只写当前用户的 `HKCU` 注册表项）
+- Windows PowerShell 5.1 (built into Windows, nothing to install)
+- No admin rights needed (only writes per-user `HKCU` registry keys)
 
-## 安装
+## Installation
 
-1. 下载或克隆本仓库到任意目录，例如 `D:\Tools\aurawall`
-2. 把壁纸图片放进 `dark\` 和 `light\` 两个文件夹（支持 `jpg` / `jpeg` / `png` / `bmp`，按文件名排序轮换；也可以稍后在控制台里改到别的目录）
-   - 亮色目录里以 `light-` 开头的文件会被忽略（方便放备用图）
-3. 在仓库目录打开 PowerShell 运行：
+1. Download or clone this repository to any folder, e.g. `D:\Tools\aurawall`
+2. Put your wallpaper images into the `dark\` and `light\` folders (supports `jpg` / `jpeg` / `png` / `bmp`, rotated in filename order; you can point to other folders later from the console)
+   - Files in the light folder whose names start with `light-` are ignored (handy for spare images)
+3. Open PowerShell in the repository folder and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-`install.ps1` 会做四件事（全部为当前用户级别）：
+`install.ps1` does four things (all per-user):
 
-- 注册开机自启：`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` → `AuraWall`
-- 添加桌面右键菜单项「换下一张壁纸」
-- 在开始菜单创建「AuraWall」快捷方式（打开控制台）
-- 立即启动后台监听
+- Registers startup: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` → `AuraWall`
+- Adds the desktop context-menu item "Next wallpaper"
+- Creates an "AuraWall" Start-menu shortcut (opens the console)
+- Starts the background watcher right away
 
-之后随时可以：
+Afterwards, at any time:
 
-- 开始菜单搜索 **AuraWall** 打开控制台（或双击 `gui\console.vbs`）
-- 右键桌面空白处 →「换下一张壁纸」，或单击托盘图标
+- Search **AuraWall** in the Start menu to open the console (or double-click `gui\console.vbs`)
+- Right-click the desktop → "Next wallpaper", or click the tray icon
 
-### 卸载
+### Uninstall
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 ```
 
-只移除开机自启、右键菜单、开始菜单快捷方式并停止后台进程；`dark\`、`light\`、`config.json`、日志等文件都会保留。
+Removes the startup entry, context-menu item and Start-menu shortcut and stops the background process; `dark\`, `light\`, `config.json` and logs are kept.
 
-## 配置
+## Configuration
 
-控制台会把设置保存到仓库根目录的 `config.json`（不存在时使用默认值）：
+The console saves settings to `config.json` in the repository root (defaults are used when absent):
 
-| 字段 | 默认值 | 说明 |
+| Field | Default | Description |
 |---|---|---|
-| `DarkDir` | `<程序目录>\dark` | 暗色壁纸文件夹 |
-| `LightDir` | `<程序目录>\light` | 亮色壁纸文件夹 |
-| `IntervalMinutes` | `30` | 轮换间隔（分钟，最小 1） |
-| `LightRotate` | `false` | 亮色模式下是否也自动轮换 |
-| `UiTheme` | `auto` | 控制台主题：`auto` / `light` / `dark` |
-| `UiLang` | `zh` | 控制台语言：`zh` / `en` |
+| `DarkDir` | `<app dir>\dark` | Dark-mode wallpaper folder |
+| `LightDir` | `<app dir>\light` | Light-mode wallpaper folder |
+| `IntervalMinutes` | `30` | Rotation interval in minutes (minimum 1) |
+| `LightRotate` | `false` | Whether to auto-rotate in light mode too |
+| `UiTheme` | `auto` | Console theme: `auto` / `light` / `dark` |
+| `UiLang` | `zh` | Console language: `zh` / `en` |
 
-运行状态写在 `state.json`，日志写在 `sync.log`（两者已加入 `.gitignore`）。
+Runtime state goes to `state.json` and logs to `sync.log` (both are git-ignored).
 
-## 工作方式
+## How it works
 
-- `wallpaper-mode-sync.ps1` 常驻后台（单实例互斥锁 `Local\WallpaperModeSync`），每 2 秒检查一次系统亮暗模式；通过 `SystemParametersInfo(SPI_SETDESKWALLPAPER)` 设置壁纸（拉伸填充），并附带托盘图标。
-- `gui\wallpaper-console.ps1` 是 WinForms 控制台，只负责读写配置/状态文件和向后台传参（`-Next` / `-ApplyNow`），本身不常驻。
-- `gui\ui-kit.cs` 是控制台用到的自定义控件（圆角卡片、胶囊标签、扁平按钮）。
+- `wallpaper-mode-sync.ps1` stays in the background (single-instance mutex `Local\WallpaperModeSync`), checks the system light/dark mode every 2 seconds, sets the wallpaper via `SystemParametersInfo(SPI_SETDESKWALLPAPER)` (stretched fill), and provides the tray icon.
+- `gui\wallpaper-console.ps1` is the WinForms console; it only reads/writes the config and state files and passes commands to the background process (`-Next` / `-ApplyNow`) — it does not stay resident itself.
+- `gui\ui-kit.cs` holds the custom controls used by the console (rounded cards, pill labels, flat buttons).
 
 ```
 aurawall/
-├─ wallpaper-mode-sync.ps1    # 后台监听 + 托盘
-├─ start-wallpaper-sync.vbs   # 无窗口启动监听
-├─ next-wallpaper.vbs         # 无窗口「换下一张」入口（右键菜单调用）
-├─ install.ps1                # 安装 / 卸载脚本
-├─ wallpaper.ico              # 右键菜单图标
+├─ wallpaper-mode-sync.ps1    # background watcher + tray
+├─ start-wallpaper-sync.vbs   # launch the watcher without a window
+├─ next-wallpaper.vbs         # windowless "next wallpaper" entry (called by the context menu)
+├─ install.ps1                # install / uninstall script
+├─ wallpaper.ico              # context-menu icon
 ├─ gui/
-│  ├─ wallpaper-console.ps1   # 壁纸控制台
-│  ├─ console.vbs             # 无窗口打开控制台
-│  ├─ ui-kit.cs               # 自定义控件
+│  ├─ wallpaper-console.ps1   # wallpaper console
+│  ├─ console.vbs             # open the console without a window
+│  ├─ ui-kit.cs               # custom controls
 │  ├─ console.ico
-│  └─ icons/                  # 界面图标
-├─ dark/                      # 暗色壁纸（图片不入库）
-└─ light/                     # 亮色壁纸（图片不入库）
+│  └─ icons/                  # UI icons
+├─ dark/                      # dark wallpapers (images not tracked)
+└─ light/                     # light wallpapers (images not tracked)
 ```
 
-## 说明
+## Notes
 
-- 仓库不含任何壁纸图片，请自备图片放进 `dark\` / `light\`。
-- 两个 `.ps1` 文件内含中文，需保存为 **UTF-8 with BOM**（Windows PowerShell 5.1 的要求），修改时请注意编码。
-- 只支持 Windows 桌面；只改了当前用户的壁纸与注册表项（`HKCU`）。
+- The repo ships no wallpaper images — supply your own in `dark\` / `light\`.
+- The two `.ps1` files contain Chinese text and must be saved as **UTF-8 with BOM** (a Windows PowerShell 5.1 requirement); keep that in mind when editing.
+- Windows desktop only; only touches the current user's wallpaper and `HKCU` registry keys.
 
 ## License
 
