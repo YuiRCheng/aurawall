@@ -1,5 +1,3 @@
-[English](README.md) | [简体中文](README.zh-CN.md)
-
 # AuraWall
 
 A tiny zero-dependency Windows tool that switches and rotates your desktop wallpaper based on the system light/dark theme. Built with the built-in Windows PowerShell 5.1 + WinForms — no runtime to install, no admin rights required.
