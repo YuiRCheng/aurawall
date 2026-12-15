@@ -1,0 +1,11 @@
+# runtime state (created at run time)
+/config.json
+/state.json
+/sync.log
+*.tmp
+
+# personal wallpaper collections
+/dark/*
+!/dark/.gitkeep
+/light/*
+!/light/.gitkeep
