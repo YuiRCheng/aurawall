@@ -36,6 +36,7 @@ $iconDir    = Join-Path $here 'icons'
 # ---------- theme & i18n ----------
 $script:isDark = $false
 $script:isEn = $false
+$script:themePref = 'auto'
 
 function T([string]$zh, [string]$en) {
     if ($script:isEn) { return $en } else { return $zh }
@@ -120,8 +121,9 @@ function Get-ConfigData {
 }
 
 $initCfg = Get-ConfigData
-if ($initCfg.UiTheme -eq 'dark') { Set-Palette $true }
-elseif ($initCfg.UiTheme -eq 'light') { Set-Palette $false }
+$script:themePref = if ($initCfg.UiTheme -in @('auto','light','dark')) { [string]$initCfg.UiTheme } else { 'auto' }
+if ($script:themePref -eq 'dark') { Set-Palette $true }
+elseif ($script:themePref -eq 'light') { Set-Palette $false }
 else { Set-Palette (Test-SystemDark) }
 $script:isEn = ($initCfg.UiLang -eq 'en')
 
@@ -312,7 +314,7 @@ $pillMode.SetBounds((S 548), (S 26), (S 132), (S 28))
 $pillMode.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
 $headerPanel.Controls.Add($pillMode)
 
-$btnThemeTxt = if ($script:isDark) { T '☀ 浅色' '☀ Light' } else { T '🌙 深色' '🌙 Dark' }
+$btnThemeTxt = if ($script:themePref -eq 'auto') { T '🌓 自动' '🌓 Auto' } elseif ($script:themePref -eq 'dark') { T '🌙 深色' '🌙 Dark' } else { T '☀ 浅色' '☀ Light' }
 $btnTheme = New-FlatButton $btnThemeTxt 688 26 78 28 $false ''
 $btnTheme.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
 $headerPanel.Controls.Add($btnTheme)
@@ -481,7 +483,7 @@ function Apply-ThemeAndLang {
     $lblSub.Text = T '跟随系统亮暗模式自动轮换桌面壁纸' 'Auto-rotate desktop wallpapers by system theme'
     $lblSub.ForeColor = $script:muted
 
-    $btnTheme.Text = if ($script:isDark) { T '☀ 浅色' '☀ Light' } else { T '🌙 深色' '🌙 Dark' }
+    $btnTheme.Text = if ($script:themePref -eq 'auto') { T '🌓 自动' '🌓 Auto' } elseif ($script:themePref -eq 'dark') { T '🌙 深色' '🌙 Dark' } else { T '☀ 浅色' '☀ Light' }
     $btnLang.Text = if ($script:isEn) { '中文' } else { 'EN' }
 
     foreach ($c in @($cardStatus, $cardSrc, $cardLog)) {
@@ -537,9 +539,15 @@ function Apply-ThemeAndLang {
 }
 
 $btnTheme.Add_Click({
-    Set-Palette (-not $script:isDark)
+    $order = @('auto', 'light', 'dark')
+    $idx = [Array]::IndexOf($order, $script:themePref)
+    if ($idx -lt 0) { $idx = 0 }
+    $script:themePref = $order[($idx + 1) % $order.Count]
+    if ($script:themePref -eq 'dark') { Set-Palette $true }
+    elseif ($script:themePref -eq 'light') { Set-Palette $false }
+    else { Set-Palette (Test-SystemDark) }
     $cfg = Get-ConfigData
-    $cfg.UiTheme = if ($script:isDark) { 'dark' } else { 'light' }
+    $cfg.UiTheme = $script:themePref
     Save-ConfigData $cfg
     Apply-ThemeAndLang
 })

@@ -11,7 +11,7 @@ A tiny zero-dependency Windows tool that switches and rotates your desktop wallp
 - **Follows the system theme**: reads `HKCU\...\Themes\Personalize` — light wallpapers in light mode, dark wallpapers in dark mode
 - **Automatic rotation**: rotates through dark wallpapers at a set interval in dark mode (default 30 minutes); optional rotation in light mode too
 - **Tray icon**: left-click = next wallpaper; right-click menu = next wallpaper / open wallpaper console / pause auto-rotation / open wallpaper folder / exit
-- **Wallpaper console**: current wallpaper preview, light/dark source folders, rotation interval, pause / apply now / restart background, live log; supports dark/light UI and English/Chinese
+- **Wallpaper console**: current wallpaper preview, light/dark source folders, rotation interval, pause / apply now / restart background, live log; supports follow-system / light / dark UI and English/Chinese
 - **Desktop context menu**: right-click on the desktop → "Next wallpaper"
 - **Command line**: `wallpaper-mode-sync.ps1 -Next` (next wallpaper), `-Once` (sync once), `-ApplyNow` (re-apply for the current mode and reset the timer)
 
@@ -115,7 +115,7 @@ aurawall/
 - **跟随系统主题**：读取 `HKCU\...\Themes\Personalize` —— 浅色模式用浅色壁纸、深色模式用深色壁纸
 - **自动轮换**：深色模式下按设定间隔轮换深色壁纸（默认 30 分钟）；浅色模式也可选择轮换
 - **托盘图标**：左键 = 下一张壁纸；右键菜单 = 下一张壁纸 / 打开壁纸控制台 / 暂停自动轮换 / 打开壁纸目录 / 退出
-- **壁纸控制台**：当前壁纸预览、浅/深色源目录、轮换间隔、暂停 / 立即应用 / 重启后台、实时日志；支持深/浅色界面和中/英文
+- **壁纸控制台**：当前壁纸预览、浅/深色源目录、轮换间隔、暂停 / 立即应用 / 重启后台、实时日志；支持跟随系统 / 浅色 / 深色界面和中/英文
 - **桌面右键菜单**：桌面右键 →「下一张壁纸」
 - **命令行**：`wallpaper-mode-sync.ps1 -Next`（下一张）、`-Once`（同步一次）、`-ApplyNow`（按当前模式重新应用并重置定时器）
 
